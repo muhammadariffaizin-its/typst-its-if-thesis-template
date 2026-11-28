@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-11-29
+
+### Added
+- `blank-page-filler` option (with `blank-page-text`) to start every cover, page-numbering restart and level-1 heading on an odd page, filling the skipped even page with "(Halaman ini sengaja dikosongkan)"
+- `restart-page-numbering` helper that restarts roman/arabic page numbering while keeping mirrored margins correct
+- `its-apa.csl` citation style: APA 7th edition following the ITS final project guide (2022), adapted for Indonesian ("dkk.", "dan", "t.t.", "hlm.", "Diakses pada ..., dari")
+- README documentation for the `proposal` and `blank-page-filler` flags
+
+### Changed
+- Master's front-matter pages (approval, originality, dedication, foreword, abstracts) are now headings, so they follow the odd-page rule, without appearing in the table of contents
+- Originality and AI code of conduct pages use inside/outside margins instead of fixed left/right margins
+- Bibliography uses `its-apa.csl` instead of the built-in `apa` style
+
+### Removed
+- Global `#show "et al.": "dkk"` and `#show " & ": " dan "` text replacements, which also rewrote ordinary body text
+
+### Fixed
+- Inside/outside (binding) margins were swapped on odd and even pages after the page counter was reset
+- Bibliography sample data: invalid DOI, author name with a leading backtick (now `` {\`{}}Arif ``), acronym casing in a conference title, and a conference paper rendered with a duplicated title and missing pages (now `@inbook`)
+
 ## [0.1.1] - 2026-07-19
 
 ### Added

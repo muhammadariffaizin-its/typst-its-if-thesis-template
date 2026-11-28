@@ -2,8 +2,7 @@
 // MAIN CHAPTERS  (resume arabic page numbering)
 //=============================================================================
 
-#counter(page).update(1)
-#set page(numbering: "1")
+// Arabic page numbering is restarted in thesis.typ (restart-page-numbering)
 
 // ---------------------------------------------------------------------------
 // CHAPTER 1 — PENDAHULUAN
