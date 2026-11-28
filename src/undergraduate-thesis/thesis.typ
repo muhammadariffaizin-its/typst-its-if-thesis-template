@@ -107,7 +107,7 @@
 // template — no `cfg` wrapper needed. Use them directly in your content.
 //=============================================================================
 
-#import "template.typ": thesis
+#import "template.typ": thesis, restart-page-numbering
 
 #show: thesis.with(
   author: author,
@@ -123,6 +123,10 @@
   title: title,
   paths: paths,
   proposal: false, // true or false
+  // Start every chapter / level-1 heading on an odd (front) page and fill
+  // the skipped even page with "(Halaman ini sengaja dikosongkan)".
+  blank-page-filler: true, // true or false
+  // blank-page-text: emph[(Halaman ini sengaja dikosongkan)],
 )
 
 // Indonesian citation formatting replace "et al." with "dkk"
@@ -298,12 +302,11 @@ ini dapat memberikan informasi yang bermanfaat bagi para pembaca.
   target: figure.where(kind: image),
 )
 
-#pagebreak()
+// Restart arabic numbering; keeps inside/outside margins mirrored correctly
+// for the chapters and all back matter that follows.
+#show: restart-page-numbering.with(numbering: "1")
 
 #include "content.typ"
-
-// Ensure back matter uses Arabic page numbering
-#set page(numbering: "1")
 
 //=============================================================================
 // DAFTAR PUSTAKA

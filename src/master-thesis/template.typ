@@ -35,6 +35,91 @@
 )
 
 //=============================================================================
+// HELPER — odd-page (recto) starts with "blank page" filler
+//
+// In a printed book the odd page is the front side of a sheet, so every
+// level-1 heading (chapter, front-matter section) must begin on an odd page.
+// When `blank-page-filler: true` is passed to `thesis`, a filler page with
+// the text below is inserted whenever a section would otherwise start on an
+// even page. With it disabled, sections simply start on the next page.
+//=============================================================================
+
+#let page-filler = state("page-filler", (
+  enabled: false,
+  body: emph[(Halaman ini sengaja dikosongkan)],
+))
+
+// Break to the next page; with the filler enabled, break to the next ODD
+// page instead. Typst inserts the blank even page itself, and the markers
+// placed on both sides of the break let `filler-foreground` recognise it.
+#let to-odd-page() = context {
+  if page-filler.get().enabled {
+    [#metadata(none)<odd-break-start>]
+    pagebreak(weak: true, to: "odd")
+    [#metadata(none)<odd-break-end>]
+  } else {
+    pagebreak(weak: true)
+  }
+}
+
+// Page foreground that prints the filler text on the inserted blank pages:
+// a page is a filler when an odd-page break started on the page before it
+// (or at the top of the page itself) and ended on the page after it.
+#let filler-foreground = context {
+  let filler = page-filler.get()
+  if filler.enabled {
+    let p = here().page()
+    let starts = query(<odd-break-start>)
+    let ends = query(<odd-break-end>)
+    // A break that starts at the very top of page p (e.g. after a manual
+    // #pagebreak()) also leaves page p empty.
+    let at-top(loc) = loc.position().y <= standard-margin.top + 1pt
+    let is-filler = range(calc.min(starts.len(), ends.len())).any(i => {
+      let start = starts.at(i).location()
+      let end = ends.at(i).location()
+      end.page() == p + 1 and (
+        start.page() == p - 1 or (start.page() == p and at-top(start))
+      )
+    })
+    if is-filler {
+      // Top-center of the text area. Filler pages are always even (left-hand)
+      // pages, where the outside margin is on the left and the inside on the
+      // right, so shift from the page centre by half their difference.
+      let m = standard-margin
+      place(
+        top + center,
+        dx: (m.outside - m.inside) / 2,
+        dy: m.top,
+        filler.body,
+      )
+    }
+  }
+}
+
+//=============================================================================
+// HELPER — restart page numbering with book-style (mirrored) margins
+//
+// Typst decides `inside` / `outside` from the PHYSICAL page number, while
+// a book follows the LOGICAL page number (page i / 1 is always a right-hand
+// page with the inside margin on the left). Whenever the page counter is
+// reset, the two can fall out of step, so the binding side is chosen from
+// the physical parity of the first page of the new section. With the
+// blank-page filler enabled, the new section always starts on an odd page.
+//
+// Usage:  #show: restart-page-numbering.with(numbering: "1")
+//=============================================================================
+
+#let restart-page-numbering(numbering: "1", body) = {
+  to-odd-page()
+  context {
+    let binding = if calc.odd(here().page()) { left } else { right }
+    set page(numbering: numbering, binding: binding)
+    counter(page).update(1)
+    body
+  }
+}
+
+//=============================================================================
 // HELPER — centred, bold, uppercase section title
 //=============================================================================
 
@@ -114,6 +199,9 @@
 //=============================================================================
 
 #let render-cover-2(author, nrp, essay, title, paths, supervisors, program) = {
+  // Each cover starts on its own sheet (odd page); the back of the previous
+  // cover becomes a filler page when the blank-page filler is enabled.
+  to-odd-page()
   set page(numbering: none, margin: 0cm)
   set page(
     background: image(
@@ -174,13 +262,10 @@
 #let render-proposal-approval(title, author, nrp, dates, examiners, supervisors) = {
   set text(font: body-font, fill: black, weight: "regular", size: 11pt)
 
-  align(center, text(size: 14pt, weight: "bold")[
-    #upper("LEMBAR PENGESAHAN") \
-    #upper("PROPOSAL TESIS")
-  ])
+  // Unnumbered heading kept out of DAFTAR ISI (outlined: false)
+  heading([LEMBAR PENGESAHAN \ PROPOSAL TESIS], numbering: none, outlined: false)
 
   align(left, text(size: 12pt)[
-    #v(1em)
     #table(
       columns: (2cm, 1fr),
       stroke: none,
@@ -235,6 +320,9 @@
 //=============================================================================
 
 #let render-thesis-approval(paths, program, author, nrp, sign, dates, supervisors, examiners, chief) = {
+  // Break (and fill) before the background is set, so a filler page never
+  // carries the approval background.
+  to-odd-page()
   set page(margin: standard-margin)
   set page(
     background: image(
@@ -244,13 +332,12 @@
     ),
   )
 
+  // Unnumbered heading kept out of DAFTAR ISI (outlined: false)
+  heading(upper("Lembar Pengesahan Tesis"), numbering: none, outlined: false)
+
   align(center)[
     #set text(size: 14pt, weight: "bold")
     #set par(leading: 0.6em)
-    #upper("Lembar Pengesahan Tesis")
-
-    #v(1em)
-    #set text(weight: "bold")
     Tesis disusun untuk memenuhi salah satu syarat memperoleh gelar \
     #program.title \
     di \
@@ -305,16 +392,18 @@
   set page(margin: (
     top: 3.5cm,
     bottom: 3.0cm,
-    left: 4.0cm,
-    right: 2.5cm,
+    inside: 4.0cm,
+    outside: 2.5cm,
   ))
   set text(size: 11pt)
 
-  align(center, text(size: 13pt, weight: "bold")[
-    #upper("PERNYATAAN ORISINALITAS TESIS")
-  ])
+  // Unnumbered heading kept out of DAFTAR ISI (outlined: false)
+  heading(
+    text(size: 13pt, upper("PERNYATAAN ORISINALITAS TESIS")),
+    numbering: none,
+    outlined: false,
+  )
 
-  v(1.5em)
   [Yang bertanda tangan di bawah ini,]
 
   v(0.5em)
@@ -395,10 +484,15 @@
   title: none,
   paths: none,
   proposal: true,
+  blank-page-filler: false,
+  blank-page-text: emph[(Halaman ini sengaja dikosongkan)],
   doc,
 ) = {
+  // ---- 0. Odd-page start / blank-page filler toggle ----
+  page-filler.update((enabled: blank-page-filler, body: blank-page-text))
+
   // ---- 1. Document-wide defaults ----
-  set page(paper: "a4", margin: standard-margin)
+  set page(paper: "a4", margin: standard-margin, foreground: filler-foreground)
   set text(font: body-font, size: 12pt)
   set par(justify: true, leading: 0.85em, spacing: 0.85em)
   set heading(numbering: "1.")
@@ -442,7 +536,7 @@
   // The rendering show rules for figures (below) already use "Tabel" / "Gambar"
   // ---- 2. Heading show-rules ----
   show heading.where(level: 1): it => {
-    pagebreak(weak: true)
+    to-odd-page()
     set align(center)
     set text(size: 14pt, weight: "bold")
     // Reset figure counters to 0 at the start of each BAB chapter so that

@@ -95,7 +95,7 @@
 // template — no `cfg` wrapper needed. Use them directly in your content.
 //=============================================================================
 
-#import "template.typ": thesis
+#import "template.typ": thesis, restart-page-numbering
 
 #show: thesis.with(
   author: author,
@@ -110,6 +110,10 @@
   title: title,
   paths: paths,
   proposal: true, // true or false
+  // Start every chapter / level-1 heading on an odd (front) page and fill
+  // the skipped even page with "(Halaman ini sengaja dikosongkan)".
+  blank-page-filler: true, // true or false
+  // blank-page-text: emph[(Halaman ini sengaja dikosongkan)],
 )
 
 // Indonesian citation formatting replace "et al." with "dkk"
@@ -121,8 +125,8 @@
 // 1. DEDICATION
 //=============================================================================
 
-#align(center, text(size: 13pt, weight: "bold")[#upper("HALAMAN PERSEMBAHAN")])
-#v(1.5em)
+// Unnumbered heading kept out of DAFTAR ISI (outlined: false)
+#heading(text(size: 13pt)[HALAMAN PERSEMBAHAN], numbering: none, outlined: false)
 #align(left)[
   Dengan penuh rasa syukur, dengan telah diselesaikannya Tesis ini, Penulis mempersembahkannya kepada: \
   + istriku tercinta, anak-anakku tersayang, dan kedua orang tuaku yang selalu mendukungku dan mendoakanku. 
@@ -143,9 +147,8 @@
 // Typst 0.13+ removed par(indent: ...)
 // Use explicit first-line indentation if needed: #indent[content]
 
-#align(center, text(size: 13pt, weight: "bold")[#upper("KATA PENGANTAR")])
-
-#v(1.5em)
+// Unnumbered heading kept out of DAFTAR ISI (outlined: false)
+#heading(text(size: 13pt)[KATA PENGANTAR], numbering: none, outlined: false)
 
 Puji dan syukur ke hadirat Allah SWT atas segala limpahan nikmat dan
 rahmat-Nya sehingga penulis dapat menyelesaikan penelitian tesis dengan
@@ -190,11 +193,9 @@ ini dapat memberikan informasi yang bermanfaat bagi para pembaca.
 // Typst 0.13+ doesn't support par(indent: ...)
 // For abstracts, we can leave paragraphs without indent or use #par.leading
 
-#align(center, text(size: 12pt, weight: "bold")[
-  #upper(title.id)
-])
-
-#v(1em)
+// The thesis title is this page's heading; the "ABSTRAK" label stays below it.
+// Unnumbered heading kept out of DAFTAR ISI (outlined: false)
+#heading(text(size: 12pt, upper(title.id)), numbering: none, outlined: false)
 #par(first-line-indent: 0pt)[
   Nama Mahasiswa#tab-to(3.5cm, [Nama Mahasiswa]): #author \
   NRP#tab-to(3.5cm, [NRP]): #nrp \
@@ -219,11 +220,9 @@ Tulis abstrak bahasa Indonesia di sini. #lorem(250)
 // 4. ENGLISH ABSTRACT
 //=============================================================================
 
-#align(center, text(size: 12pt, weight: "bold")[
-  #upper(title.en)
-])
-
-#v(1em)
+// The thesis title is this page's heading; the "ABSTRACT" label stays below it.
+// Unnumbered heading kept out of DAFTAR ISI (outlined: false)
+#heading(text(size: 12pt, upper(title.en)), numbering: none, outlined: false)
 #par(first-line-indent: 0pt)[
   Name#tab-to(4.3cm, [Name]): #author \
   Student Identity Number#tab-to(4.3cm, [Student Identity Number]): #nrp \
@@ -276,7 +275,9 @@ Write your English abstract here. #lorem(250)
   target: figure.where(kind: image),
 )
 
-#pagebreak()
+// Restart arabic numbering; keeps inside/outside margins mirrored correctly
+// for the chapters and all back matter that follows.
+#show: restart-page-numbering.with(numbering: "1")
 
 #include "content.typ"
 
