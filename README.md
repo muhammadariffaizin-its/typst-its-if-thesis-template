@@ -97,6 +97,7 @@ thesis project with its own configuration, template, content, and resources.
 │   │   ├── template.typ           # Layout and styling
 │   │   ├── content.typ            # Thesis chapters content
 │   │   ├── bibliography.bib       # Bibliography database (BibTeX)
+│   │   ├── its-apa.csl            # Citation style: APA 7 (ITS guide 2022), Indonesian
 │   │   └── resources/             # Image resources
 │   │       ├── its-logo.png
 │   │       ├── its-thesis-cover-without-logo.svg
@@ -110,6 +111,7 @@ thesis project with its own configuration, template, content, and resources.
 │       ├── template.typ           # Layout and styling
 │       ├── content.typ            # Thesis chapters content
 │       ├── bibliography.bib       # Bibliography database (BibTeX)
+│       ├── its-apa.csl            # Citation style: APA 7 (ITS guide 2022), Indonesian
 │       └── resources/             # Image resources
 │           ├── its-logo.png
 │           ├── its-thesis-cover-without-logo.svg
@@ -279,7 +281,11 @@ Each person entry includes a `sign` field pointing to their signature image (SVG
 
 ### Template Flags
 
-**Master's** — applied at the bottom of [`src/master-thesis/thesis.typ`](src/master-thesis/thesis.typ):
+The configuration is passed to the template with `#show: thesis.with(...)` in each
+`thesis.typ`. Besides the metadata, two flags control which pages are generated and
+how they are laid out for printing.
+
+**Master's** — [`src/master-thesis/thesis.typ`](src/master-thesis/thesis.typ):
 
 ```typst
 #show: thesis.with(
@@ -292,15 +298,13 @@ Each person entry includes a `sign` field pointing to their signature image (SVG
   essay: essay,
   title: title,
   paths: paths,
-  proposal: true,   // true  → proposal approval layout
-                     // false → final thesis approval + originality statement
+  proposal: true,           // true → proposal, false → final thesis
+  blank-page-filler: true,  // start sections on odd pages + filler pages
+  // blank-page-text: emph[(Halaman ini sengaja dikosongkan)],
 )
 ```
 
-- **`proposal: true`** — renders the *Proposal Tesis* approval page (for seminar).
-- **`proposal: false`** — renders the final *Lembar Pengesahan Tesis* page followed by the *Pernyataan Orisinalitas* statement.
-
-**Undergraduate** — applied at the bottom of [`src/undergraduate-thesis/thesis.typ`](src/undergraduate-thesis/thesis.typ) and includes `program-en`:
+**Undergraduate** — [`src/undergraduate-thesis/thesis.typ`](src/undergraduate-thesis/thesis.typ), which also takes `program-en`:
 
 ```typst
 #show: thesis.with(
@@ -314,8 +318,63 @@ Each person entry includes a `sign` field pointing to their signature image (SVG
   essay: essay,
   title: title,
   paths: paths,
+  proposal: false,          // true → proposal, false → final thesis
+  blank-page-filler: true,  // start sections on odd pages + filler pages
+  // blank-page-text: emph[(Halaman ini sengaja dikosongkan)],
 )
 ```
+
+#### `proposal` — proposal or final document
+
+Switch this flag when you move from the proposal seminar to the final
+thesis. It only changes the approval/statement pages right after the covers;
+the covers, abstracts, foreword, lists, chapters, bibliography and appendices
+are the same in both modes.
+
+| | `proposal: true` (proposal seminar) | `proposal: false` (final document) |
+|---|---|---|
+| **Undergraduate** | *Lembar Pengesahan — Proposal Tugas Akhir* | *Lembar Pengesahan* (Indonesian) and *Approval Sheet* (English) |
+| | | *Pernyataan Orisinalitas* and *Statement of Originality* |
+| | | *Pernyataan Kode Etik Penggunaan AI Generatif* |
+| **Master's** | *Lembar Pengesahan — Proposal Tesis* | *Lembar Pengesahan Tesis* (with the validation background, examiner signatures and the head of department) |
+| | | *Pernyataan Orisinalitas Tesis* |
+
+The proposal approval page lists the seminar details from `dates.exam`
+(`day`, `date`, `place`) and the signatures of the examiners and supervisors.
+The final pages use `dates.writing` (originality statement) and
+`dates.writingPeriod` (undergraduate) or `dates.exam.date` /
+`dates.graduationPeriod` and `chief` (master's).
+
+#### `blank-page-filler` — printing double-sided
+
+The thesis is printed double-sided and bound like a book: odd pages are the
+**front** of a sheet (read first), even pages are the back. The page margins
+already mirror for this — the wider *inside* margin (binding side) is on the
+left of odd pages and on the right of even pages.
+
+- **`blank-page-filler: true`** — every new section starts on an odd (front)
+  page:
+  - each cover page,
+  - the first page of the roman (`i`) and arabic (`1`) page numbering,
+  - every level-1 heading: approval and statement pages, *Halaman
+    Persembahan*, abstracts, *Kata Pengantar*, *Daftar Isi/Tabel/Gambar*,
+    each *BAB*, *Daftar Pustaka*, each *Lampiran* and *Biografi Penulis*.
+
+  When the previous section ends on an odd page, the empty even page in
+  between is filled with *(Halaman ini sengaja dikosongkan)* at the top
+  center of the text area. Filler pages keep their page number in the
+  footer (except the ones between the covers, before numbering starts).
+- **`blank-page-filler: false`** — sections simply start on the next page,
+  without filler pages. Use this for a single-sided PDF or soft copy; the page
+  count is smaller.
+
+Change the filler text with `blank-page-text`, for example
+`blank-page-text: emph[(This page is intentionally left blank)]`.
+
+> [!TIP]
+> To start a new section on its own (odd) page without listing it in the
+> *Daftar Isi*, use an unnumbered, non-outlined heading:
+> `#heading([JUDUL HALAMAN], numbering: none, outlined: false)`.
 
 ### Helper: Horizontal Tab Alignment
 
