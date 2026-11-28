@@ -129,10 +129,9 @@
   // blank-page-text: emph[(Halaman ini sengaja dikosongkan)],
 )
 
-// Indonesian citation formatting replace "et al." with "dkk"
-#show "et al.": "dkk"
-// Replace " & " with " dan " for Indonesian convention
-#show " & ": " dan "
+// Citations and DAFTAR PUSTAKA use its-apa.csl: APA 7th edition (ITS final project
+// guide 2022) adapted for Indonesian: "(Faizin dkk., 2024)", "(Fiat dan Shamir, 1987)".
+// Narrative citation ("Menurut Faizin dkk. (2024) ..."): #cite(<key>, form: "prose")
 
 //=============================================================================
 // 1. HALAMAN PERSEMBAHAN
@@ -317,7 +316,7 @@ ini dapat memberikan informasi yang bermanfaat bagi para pembaca.
 #bibliography(
   "bibliography.bib",
   title: none,
-  style: "apa",
+  style: "its-apa.csl", // APA 7th edition, ITS guide 2022
   full: false,
 )
 
