@@ -24,12 +24,16 @@
 #let sign = "resources/fake-sign.svg"
 
 // --- Supervisor Information ---
+// The first entry is the supervisor; every further entry is a co-supervisor.
+// No co-supervisor? Delete the second line but KEEP the comma after the first
+// entry, so this stays a list.
 #let supervisors = (
   (name: "Dosen Pembimbing ke-1", nip: "20xxxxxxxx", sign: "resources/fake-sign.svg"),
   (name: "Dosen Pembimbing ke-2", nip: "20xxxxxxxx", sign: "resources/fake-sign.svg"),
 )
 
 // --- Examiner Information ---
+// Any number of examiners; add or delete lines (keep a comma after the last).
 #let examiners = (
   (name: "Dosen Penguji ke-1", nip: "20xxxxxxxx", sign: "resources/fake-sign.svg"),
   (name: "Dosen Penguji ke-2", nip: "20xxxxxxxx", sign: "resources/fake-sign.svg"),
@@ -174,8 +178,8 @@
 #par(first-line-indent: 0pt)[
   Nama Mahasiswa / NRP #tab-to(4.4cm, [Nama Mahasiswa / NRP]): #author / #nrp \
   Departemen #tab-to(4.4cm, [Departemen]): #program.department \
-  Dosen Pembimbing #tab-to(4.4cm, [Dosen Pembimbing]): #supervisors.at(0).name \
-  Dosen Ko-pembimbing #tab-to(4.4cm, [Dosen Ko-pembimbing]): #supervisors.at(1).name
+  Dosen Pembimbing #tab-to(4.4cm, [Dosen Pembimbing]): #supervisors.at(0).name
+  #for s in supervisors.slice(1) [\ Dosen Ko-pembimbing #tab-to(4.4cm, [Dosen Ko-pembimbing]): #s.name]
 ]
 
 #v(2em)
@@ -206,8 +210,8 @@ Tulis abstrak bahasa Indonesia di sini. #lorem(220)
 #par(first-line-indent: 0pt)[
   Student Name / NRP #tab-to(4.3cm, [Student Name / NRP]): #author / #nrp \
   Department #tab-to(4.3cm, [Department]): #program-en.department \
-  Advisor #tab-to(4.3cm, [Advisor]): #supervisors.at(0).name \
-  Co-Advisor #tab-to(4.3cm, [Co-Advisor]): #supervisors.at(1).name
+  Advisor #tab-to(4.3cm, [Advisor]): #supervisors.at(0).name
+  #for s in supervisors.slice(1) [\ Co-Advisor #tab-to(4.3cm, [Co-Advisor]): #s.name]
 ]
 
 #v(2em)

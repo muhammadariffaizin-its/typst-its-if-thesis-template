@@ -325,6 +325,14 @@ how they are laid out for printing.
 )
 ```
 
+#### `supervisors` and `examiners` (undergraduate)
+
+Both are lists. The first supervisor is the *Pembimbing*; any further entry is
+a *Ko-pembimbing*, so delete the second entry if you have none (keep the
+trailing comma). Add or delete examiners as needed. The covers, approval
+pages, originality statements and abstracts follow the lists. The master's
+template still expects two supervisors and three examiners.
+
 #### `proposal` — proposal or final document
 
 Switch this flag when you move from the proposal seminar to the final

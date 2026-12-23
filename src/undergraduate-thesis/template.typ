@@ -178,11 +178,11 @@
     Dosen Pembimbing \
     #text(weight: "bold")[#supervisors.at(0).name] \
     NIP #supervisors.at(0).nip \
-    #if supervisors.at(1) != none [
+    #for s in supervisors.slice(1) [
       \
       Dosen Ko-Pembimbing \
-      #text(weight: "bold")[#supervisors.at(1).name] \
-      NIP #supervisors.at(1).nip
+      #text(weight: "bold")[#s.name] \
+      NIP #s.nip
     ]
   ]
 
@@ -240,11 +240,11 @@
     Dosen Pembimbing \
     #text(weight: "bold")[#supervisors.at(0).name] \
     NIP #supervisors.at(0).nip \
-    #if supervisors.at(1) != none [
+    #for s in supervisors.slice(1) [
       \
       Dosen Ko-Pembimbing \
-      #text(weight: "bold")[#supervisors.at(1).name] \
-      NIP #supervisors.at(1).nip
+      #text(weight: "bold")[#s.name] \
+      NIP #s.nip
     ]
   ]
 
@@ -302,11 +302,11 @@
     Advisor \
     #text(weight: "bold")[#supervisors.at(0).name] \
     NIP #supervisors.at(0).nip \
-    #if supervisors.at(1) != none [
+    #for s in supervisors.slice(1) [
       \
       Co-Advisor \
-      #text(weight: "bold")[#supervisors.at(1).name] \
-      NIP #supervisors.at(1).nip
+      #text(weight: "bold")[#s.name] \
+      NIP #s.nip
     ]
   ]
 
@@ -359,29 +359,23 @@
   v(1em)
   set text(size: 12pt)
 
+  // Examiners on the left, supervisors on the right; the shorter side is
+  // padded with empty cells.
+  let rows = calc.max(examiners.len(), supervisors.len())
+  // Smaller signatures for long lists so the page does not overflow.
+  let sign-width = if rows > 4 { 2cm } else { 3cm }
+  let signer(list, i) = if i < list.len() {
+    (image(list.at(i).sign, width: sign-width), [#list.at(i).name], [NIP: #list.at(i).nip])
+  } else {
+    ([], [], [])
+  }
+
   grid(
     columns: (1fr, 1fr),
     gutter: 1em,
     align: left,
     [Dosen Penguji], [Dosen Pembimbing],
-    [#image(examiners.at(0).sign, width: 3cm)],
-    [#image(supervisors.at(0).sign, width: 3cm)],
-    [#examiners.at(0).name],
-    [#supervisors.at(0).name],
-    [NIP: #examiners.at(0).nip],
-    [NIP: #supervisors.at(0).nip],
-    [#image(examiners.at(1).sign, width: 3cm)],
-    [#image(supervisors.at(1).sign, width: 3cm)],
-    [#examiners.at(1).name],
-    [#supervisors.at(1).name],
-    [NIP: #examiners.at(1).nip],
-    [NIP: #supervisors.at(1).nip],
-    [#image(examiners.at(2).sign, width: 3cm)],
-    [],
-    [#examiners.at(2).name],
-    [],
-    [NIP: #examiners.at(2).nip],
-    [],
+    ..range(rows).map(i => signer(examiners, i).zip(signer(supervisors, i))).flatten(),
   )
 }
 
@@ -419,13 +413,16 @@
   set par(leading: 0.6em)
   grid(
     columns: (auto, 2fr, 1fr),
-    gutter: 3em,
+    column-gutter: 3em,
+    // Tighten the rows for more than 5 signers so the page does not overflow.
+    row-gutter: if supervisors.len() + examiners.len() > 5 {
+      10em / (supervisors.len() + examiners.len() - 1)
+    } else { 3em },
     align: left,
-    [1.], [#supervisors.at(0).name], [Pembimbing],
-    [2.], [#supervisors.at(1).name], [Ko-pembimbing],
-    [3.], [#examiners.at(0).name], [Penguji 1],
-    [4.], [#examiners.at(1).name], [Penguji 2],
-    [5.], [#examiners.at(2).name], [Penguji 3],
+    ..(
+      supervisors.enumerate().map(((i, s)) => (s.name, if i == 0 [Pembimbing] else [Ko-pembimbing]))
+      + examiners.enumerate().map(((i, e)) => (e.name, [Penguji #(i + 1)]))
+    ).enumerate().map(((i, row)) => ([#(i + 1).], [#row.at(0)], row.at(1))).flatten(),
   )
 
   v(1.5em)
@@ -471,13 +468,16 @@
   set par(leading: 0.6em)
   grid(
     columns: (auto, 2fr, 1fr),
-    gutter: 3em,
+    column-gutter: 3em,
+    // Tighten the rows for more than 5 signers so the page does not overflow.
+    row-gutter: if supervisors.len() + examiners.len() > 5 {
+      10em / (supervisors.len() + examiners.len() - 1)
+    } else { 3em },
     align: left,
-    [1.], [#supervisors.at(0).name], [Advisor],
-    [2.], [#supervisors.at(1).name], [Co-Advisor],
-    [3.], [#examiners.at(0).name], [Examiner 1],
-    [4.], [#examiners.at(1).name], [Examiner 2],
-    [5.], [#examiners.at(2).name], [Examiner 3],
+    ..(
+      supervisors.enumerate().map(((i, s)) => (s.name, if i == 0 [Advisor] else [Co-Advisor]))
+      + examiners.enumerate().map(((i, e)) => (e.name, [Examiner #(i + 1)]))
+    ).enumerate().map(((i, row)) => ([#(i + 1).], [#row.at(0)], row.at(1))).flatten(),
   )
 
   v(1.5em)
@@ -507,7 +507,7 @@
     Nama Mahasiswa / NRP #tab-to(4.6cm, [Nama Mahasiswa / NRP]): #author / #nrp \
     Program Studi #tab-to(4.6cm, [Program Studi]): #program.degree #program.concentration \
     Dosen Pembimbing / NIP #tab-to(4.6cm, [Dosen Pembimbing / NIP]): #supervisors.at(0).name / #supervisors.at(0).nip \
-    Dosen Ko-pembimbing / NIP #tab-to(4.6cm, [Dosen Ko-pembimbing / NIP]): #supervisors.at(1).name / #supervisors.at(1).nip \
+    #for s in supervisors.slice(1) [Dosen Ko-pembimbing / NIP #tab-to(4.6cm, [Dosen Ko-pembimbing / NIP]): #s.name / #s.nip \ ]
   ]
 
   v(0.5em)
@@ -543,15 +543,14 @@
 
   align(center)[Mengetahui,]
 
+  // One column per supervisor.
   grid(
-    columns: (1fr, 1fr),
+    columns: (1fr,) * supervisors.len(),
     gutter: 1cm,
     align: center,
-    [Dosen Pembimbing],
-    [Dosen Ko-pembimbing],
-    [#image(supervisors.at(0).sign, width: 3cm)], [#image(supervisors.at(1).sign, width: 3cm)],
-    [#supervisors.at(0).name \ NIP: #supervisors.at(0).nip],
-    [#supervisors.at(1).name \ NIP: #supervisors.at(1).nip],
+    ..supervisors.enumerate().map(((i, s)) => if i == 0 [Dosen Pembimbing] else [Dosen Ko-pembimbing]),
+    ..supervisors.map(s => image(s.sign, width: 3cm)),
+    ..supervisors.map(s => [#s.name \ NIP: #s.nip]),
   )
 }
 
@@ -573,7 +572,7 @@
     Student Name / Student ID #tab-to(4.6cm, [Student Name / Student ID]): #author / #nrp \
     Study Program #tab-to(4.6cm, [Study Program]): #program.degree #program.concentration \
     Advisor / NIP #tab-to(4.6cm, [Advisor / NIP]): #supervisors.at(0).name / #supervisors.at(0).nip \
-    Co-advisor / NIP #tab-to(4.6cm, [Co-advisor / NIP]): #supervisors.at(1).name / #supervisors.at(1).nip \
+    #for s in supervisors.slice(1) [Co-advisor / NIP #tab-to(4.6cm, [Co-advisor / NIP]): #s.name / #s.nip \ ]
   ]
 
   v(0.5em)
@@ -606,15 +605,14 @@
 
   align(center)[Acknowledged,]
 
+  // One column per supervisor.
   grid(
-    columns: (1fr, 1fr),
+    columns: (1fr,) * supervisors.len(),
     gutter: 1cm,
     align: center,
-    [Advisor],
-    [Co-advisor],
-    [#image(supervisors.at(0).sign, width: 3cm)], [#image(supervisors.at(1).sign, width: 3cm)],
-    [#supervisors.at(0).name \ NIP: #supervisors.at(0).nip],
-    [#supervisors.at(1).name \ NIP: #supervisors.at(1).nip],
+    ..supervisors.enumerate().map(((i, s)) => if i == 0 [Advisor] else [Co-advisor]),
+    ..supervisors.map(s => image(s.sign, width: 3cm)),
+    ..supervisors.map(s => [#s.name \ NIP: #s.nip]),
   )
 }
 

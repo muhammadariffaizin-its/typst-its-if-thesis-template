@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Undergraduate `proposal: true` now shows the Indonesian and English approval pages, titled "Proposal Tugas Akhir" / "Final Project Proposal", instead of only the seminar approval page
+- Undergraduate template: the co-supervisor is optional and any number of examiners is supported
 
 ## [0.1.2] - 2026-11-29
 
