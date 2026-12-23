@@ -319,6 +319,7 @@ how they are laid out for printing.
   title: title,
   paths: paths,
   proposal: false,          // true → proposal, false → final thesis
+  sidang-proposal: false,   // true → add the proposal seminar approval page
   blank-page-filler: true,  // start sections on odd pages + filler pages
   // blank-page-text: emph[(Halaman ini sengaja dikosongkan)],
 )
@@ -333,11 +334,16 @@ are the same in both modes.
 
 | | `proposal: true` (proposal seminar) | `proposal: false` (final document) |
 |---|---|---|
-| **Undergraduate** | *Lembar Pengesahan — Proposal Tugas Akhir* | *Lembar Pengesahan* (Indonesian) and *Approval Sheet* (English) |
+| **Undergraduate** | *Lembar Pengesahan* and *Approval Sheet*, titled *Proposal Tugas Akhir* / *Final Project Proposal* | *Lembar Pengesahan* (Indonesian) and *Approval Sheet* (English) |
 | | | *Pernyataan Orisinalitas* and *Statement of Originality* |
 | | | *Pernyataan Kode Etik Penggunaan AI Generatif* |
 | **Master's** | *Lembar Pengesahan — Proposal Tesis* | *Lembar Pengesahan Tesis* (with the validation background, examiner signatures and the head of department) |
 | | | *Pernyataan Orisinalitas Tesis* |
+
+In the undergraduate template, set `sidang-proposal: true` (together with
+`proposal: true`) to add the *Lembar Pengesahan — Proposal Tugas Akhir* seminar
+page after the two approval pages. It defaults to `false`. The master's template
+has no such flag and always shows its proposal approval page.
 
 The proposal approval page lists the seminar details from `dates.exam`
 (`day`, `date`, `place`) and the signatures of the examiners and supervisors.

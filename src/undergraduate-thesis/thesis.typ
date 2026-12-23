@@ -122,7 +122,10 @@
   essay: essay,
   title: title,
   paths: paths,
-  proposal: false, // true or false
+  proposal: true, // true or false
+  // Only used when proposal is true: adds the signed seminar approval page
+  // ("Telah diseminarkan pada ...") after the two approval pages.
+  sidang-proposal: false, // true or false
   // Start every chapter / level-1 heading on an odd (front) page and fill
   // the skipped even page with "(Halaman ini sengaja dikosongkan)".
   blank-page-filler: true, // true or false

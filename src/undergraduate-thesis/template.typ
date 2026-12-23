@@ -389,7 +389,7 @@
 // THESIS APPROVAL - ID
 //=============================================================================
 
-#let render-thesis-approval(title, program, author, nrp, sign, dates, supervisors, examiners, chief) = {
+#let render-thesis-approval(title, program, author, nrp, sign, dates, supervisors, examiners, chief, proposal: false) = {
   set page(margin: standard-margin)
 
   heading(upper("Lembar Pengesahan"), numbering: none) 
@@ -400,7 +400,7 @@
     #v(1em)
     #text(upper(title.id), weight: "bold", hyphenate: false) \
     \
-    #text(upper("TUGAS AKHIR"), weight: "bold") \
+    #text(upper(if proposal { "PROPOSAL TUGAS AKHIR" } else { "TUGAS AKHIR" }), weight: "bold") \
     Diajukan untuk memenuhi salah satu syarat \
     memperoleh gelar #program.title pada \
     Program Studi #program.degree #program.concentration \
@@ -441,7 +441,7 @@
 // THESIS APPROVAL - EN
 //=============================================================================
 
-#let render-thesis-approval-en(title, program, author, nrp, sign, dates, supervisors, examiners, chief) = {
+#let render-thesis-approval-en(title, program, author, nrp, sign, dates, supervisors, examiners, chief, proposal: false) = {
   set page(margin: standard-margin)
 
   heading(upper("Approval Sheet"), numbering: none)
@@ -452,7 +452,7 @@
     #v(1em)
     #text(upper(title.en), weight: "bold", hyphenate: false) \
     \
-    #text(upper("FINAL PROJECT"), weight: "bold") \
+    #text(upper(if proposal { "FINAL PROJECT PROPOSAL" } else { "FINAL PROJECT" }), weight: "bold") \
     Submitted to fulfill one of the requirements \
     for obtaining a #program.title degree at \
     Undergraduate Study Program of #program.concentration \
@@ -742,6 +742,7 @@ align(right)[
   title: none,
   paths: none,
   proposal: true,
+  sidang-proposal: false,
   blank-page-filler: false,
   blank-page-text: emph[(Halaman ini sengaja dikosongkan)],
   doc,
@@ -881,19 +882,19 @@ align(right)[
     ]
   )
 
-  if (proposal) {
-    // ---- 7. PROPOSAL APPROVAL ----
-    render-proposal-approval(title, author, nrp, dates, examiners, supervisors)
-    // Add LEMBAR PENGESAHAN PROPOSAL to TOC as heading with no number
-    pagebreak()
-  } else {
-    // ---- 8. THESIS APPROVAL ----
-    render-thesis-approval(title, program, author, nrp, sign, dates, supervisors, examiners, chief)
-    // Add LEMBAR PENGESAHAN to TOC as heading with no number
-    pagebreak()
-    render-thesis-approval-en(title, program-en, author, nrp, sign, dates, supervisors, examiners, chief)
-    pagebreak()
+  // ---- 7. THESIS / PROPOSAL APPROVAL (ID and EN) ----
+  render-thesis-approval(title, program, author, nrp, sign, dates, supervisors, examiners, chief, proposal: proposal)
+  pagebreak()
+  render-thesis-approval-en(title, program-en, author, nrp, sign, dates, supervisors, examiners, chief, proposal: proposal)
+  pagebreak()
 
+  if proposal {
+    // ---- 8. PROPOSAL SEMINAR APPROVAL ----
+    if sidang-proposal {
+      render-proposal-approval(title, author, nrp, dates, examiners, supervisors)
+      pagebreak()
+    }
+  } else {
     // ---- 9. ORIGINALITY STATEMENT ----
     render-originality(author, nrp, sign, supervisors, program, title, dates)
     pagebreak()
